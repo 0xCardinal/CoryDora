@@ -1,57 +1,132 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="intro">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Build a CoryDora keymap and OLED screen configuration in your browser. Preview, validate, and download files for the CircuitPython firmware.">
+  <meta name="color-scheme" content="light dark">
   <title>CoryDora Configurator</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="polish.css">
 </head>
-<body>
-<a class="skip" href="#workspace">Skip to editor</a>
-<header class="site-header"><a class="brand" href="./">CoryDora <span>Configurator</span></a><nav aria-label="Main navigation"><a href="guide.html">Setup & customization</a><a href="https://github.com/0xCardinal/CoryDora">GitHub</a></nav></header>
-<main id="workspace">
-  <div class="page-heading"><div><h1>Make every key yours.</h1><p>Nine switches, your shortcuts, and a little screen with personality.</p></div><button id="download-all" class="primary">Download configurations</button></div>
-  <section class="connection-bar" aria-label="Device connection"><div><strong id="device-state">Design first. Connect when you're ready.</strong><p id="device-help">Preview without a device, or connect for live changes.</p></div><div class="connection-actions"><button id="connect-device">Connect CoryDora</button><button id="apply-device" disabled>Apply live</button><button id="save-device">Save to CIRCUITPY</button></div></section>
-  <div class="toolbar"><div class="tabs" role="tablist" aria-label="Configuration editor"><button id="tab-keys" role="tab" aria-selected="true" aria-controls="panel-keys">Keys & layers</button><button id="tab-screen" role="tab" aria-selected="false" aria-controls="panel-screen" tabindex="-1">OLED screen</button><button id="tab-json" role="tab" aria-selected="false" aria-controls="panel-json" tabindex="-1">JSON</button></div><div class="tools"><button id="import-button">Import JSON</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="reset-button">Reset defaults</button></div></div>
-  <p id="status" class="status" role="status" aria-live="polite">Drafts stay in this browser. Nothing is uploaded.</p>
-  <div class="editor-shell">
-    <section class="device-section" aria-label="White CoryDora with vermilion keycaps and knob preview">
-      <div class="section-heading"><h2>Your macropad</h2><span id="preview-layer">Numbers</span></div>
-      <div class="device"><div class="device-top"><div class="oled-frame"><canvas id="oled-preview" width="128" height="32" aria-label="OLED screen preview"></canvas></div><button id="knob-preview" class="knob" aria-label="Preview next layer" title="Click to preview the next layer"></button></div><div id="key-grid" class="key-grid" aria-label="Nine key assignments"></div><div class="device-label">CORYDORA</div></div>
-      <p class="preview-help">Select a key to edit it. Click the knob to preview another layer.</p>
-      <div class="hardware-note"><strong>A note on this firmware</strong><p>All nine keys work individually. The GP29 workaround can mask certain simultaneous presses. A shortcut on one key still works.</p><a href="guide.html#limitations">Read the hardware notes</a></div>
-    </section>
-    <section class="controls-section">
-      <div id="panel-keys" role="tabpanel" aria-labelledby="tab-keys">
-        <div class="section-heading"><h2>Keys & layers</h2><button id="add-layer">Add layer</button></div>
-        <div id="layer-tabs" class="layer-tabs" aria-label="Select layer"></div>
-        <label for="layer-name">Layer name</label><input id="layer-name" maxlength="80" autocomplete="off">
-        <div class="row-actions"><button id="move-earlier">Move earlier</button><button id="move-later">Move later</button><button id="remove-layer" class="danger">Remove layer</button></div>
-        <div class="assignment"><h3 id="selected-title">Key 1</h3><label for="key-action">Key or shortcut</label><input id="key-action" list="key-options" spellcheck="false" autocomplete="off"><datalist id="key-options"></datalist><p id="key-error" class="field-error" role="alert"></p><p class="hint">Examples: <code>a</code>, <code>enter</code>, <code>cmd+c</code>, <code>shift+tab</code>. Use <code>none</code> to disable a key.</p></div>
-        <label for="preset">Replace this layer with a preset</label><div class="inline-control"><select id="preset"><option value="numbers">Numbers</option><option value="letters">Letters</option><option value="shortcuts">Mac shortcuts</option><option value="navigation">Navigation</option></select><button id="apply-preset">Apply preset</button></div>
-        <details><summary>Supported key names</summary><p>Letters a to z, digits 0 to 9, f1 to f12, enter, space, tab, escape, backspace, delete, arrows, home, end, page_up and page_down. Combine with cmd, ctrl, alt, or shift using +.</p><p>Uppercase letters add Shift. Punctuation uses names such as minus, equal, comma, period, and slash. Shortcuts are simultaneous key combinations, not text macros.</p></details>
-      </div>
-      <div id="panel-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
-        <div class="section-heading"><h2>OLED screen</h2><span>128 × 32 pixels</span></div>
-        <label class="toggle"><input type="checkbox" id="screen-enabled">Enable display</label>
-        <label for="screen-header">First line</label><select id="screen-header"><option value="layer">Active layer number and name</option><option value="custom">Custom title</option></select>
-        <div id="custom-title-field"><label for="screen-title">Custom title</label><input id="screen-title" maxlength="21" autocomplete="off"></div>
-        <label for="screen-idle">Idle message</label><input id="screen-idle" maxlength="21" autocomplete="off">
-        <label for="screen-rotation">Orientation</label><select id="screen-rotation"><option value="180">180° (current pad)</option><option value="0">0°</option></select>
-        <label for="screen-contrast">Brightness <output id="contrast-value"></output></label><input type="range" id="screen-contrast" min="16" max="255" step="1">
-        <label class="toggle"><input type="checkbox" id="screen-eyes">Show animated eyes</label><label class="toggle"><input type="checkbox" id="screen-blink">Blink at idle</label><label class="toggle"><input type="checkbox" id="screen-keypress">Show the last pressed key</label>
-        <p class="hint">With eyes: 15 characters per line. Without eyes: 21. Longer text is clipped on the device. Use printable English letters, numbers, and punctuation.</p>
-        <button id="preview-keypress">Preview a keypress</button><p class="hint">Preview approximates the device font and brightness. Orientation is relative to your pad's current 180° mounting.</p>
-      </div>
-      <div id="panel-json" role="tabpanel" aria-labelledby="tab-json" hidden>
-        <div class="section-heading"><h2>Configuration files</h2><button id="apply-json">Validate & apply JSON</button></div>
-        <label for="json-kind">File</label><select id="json-kind"><option value="keymap">keymap.json</option><option value="screen">screen.json</option></select>
-        <label for="json-editor">Editable JSON</label><textarea id="json-editor" spellcheck="false" rows="20"></textarea><p id="json-error" class="field-error" role="alert"></p><p class="hint">Apply raw JSON edits before exporting. Invalid edits do not replace your working draft.</p>
-      </div>
-      <div class="export-row"><button id="download-keymap">Download keymap.json</button><button id="download-screen">Download screen.json</button></div>
-    </section>
+<body class="app">
+<a class="skip" href="#inspector">Skip to editor</a>
+<header class="bar">
+  <a class="brand" href="./" aria-label="CoryDora configurator home"><span>CoryDora</span></a>
+  <div class="bar-actions" role="group" aria-label="Device and files">
+    <span id="device-chip" class="chip" data-state="offline"><i aria-hidden="true"></i><span id="device-state">Not connected</span></span>
+    <button id="connect-device" class="btn" data-tip="Connect over USB"><svg aria-hidden="true"><use href="icons.svg#plug"/></svg><span class="label">Connect</span></button>
+    <button id="apply-device" class="btn" disabled aria-label="Apply live" data-tip="Apply live · until restart"><svg aria-hidden="true"><use href="icons.svg#bolt"/></svg><span class="label">Apply</span></button>
+    <button id="save-device" class="btn" aria-label="Save to CIRCUITPY" data-tip="Save to CIRCUITPY · persistent"><svg aria-hidden="true"><use href="icons.svg#save"/></svg><span class="label">Save</span></button>
+    <button id="download-all" class="btn primary" aria-label="Download both files" data-tip="keymap + screen (.zip)"><svg aria-hidden="true"><use href="icons.svg#download"/></svg><span class="label">Download</span></button>
+    <button id="sound-toggle" class="btn icon ghost" aria-pressed="true" aria-label="Switch sounds" data-tip="Sound on"><svg aria-hidden="true"><use href="icons.svg#sound-on"/></svg></button>
+    <button id="more-button" class="btn icon" popovertarget="more-menu" aria-label="More actions" data-tip="More"><svg aria-hidden="true"><use href="icons.svg#more"/></svg></button>
+    <button id="help-button" class="btn icon" popovertarget="help" aria-label="Help and setup" data-tip="Help"><svg aria-hidden="true"><use href="icons.svg#help"/></svg></button>
   </div>
-  <section class="install-section" id="install"><h2>From preview to your pad</h2><ol><li><strong>Install the matching firmware once.</strong> <a href="downloads/corydora-circuitpython.zip" download>Download the CircuitPython application bundle</a>, copy its contents to CIRCUITPY, and reconnect. See the <a href="guide.html">setup guide</a>.</li><li><strong>Try your changes live.</strong> In a supporting desktop browser, connect to the pad's data port and choose Apply live. This updates the running pad without saving files.</li><li><strong>Keep your changes.</strong> Choose Save to CIRCUITPY and select the drive. Or download the two JSON files and copy them manually. Reconnect to verify the saved configuration.</li></ol><p>This editor works with this fork's CircuitPython application. It is not a VIA editor and does not flash your device. Live changes last until restart; saving the JSON files makes them persistent.</p></section>
+</header>
+
+<div id="more-menu" class="menu" popover role="menu" aria-label="More actions">
+  <button id="import-button" role="menuitem"><svg aria-hidden="true"><use href="icons.svg#upload"/></svg>Import JSON…</button>
+  <button id="download-keymap" role="menuitem"><svg aria-hidden="true"><use href="icons.svg#download"/></svg>keymap.json</button>
+  <button id="download-screen" role="menuitem"><svg aria-hidden="true"><use href="icons.svg#download"/></svg>screen.json</button>
+  <hr>
+  <button id="reset-button" role="menuitem" class="danger"><svg aria-hidden="true"><use href="icons.svg#reset"/></svg>Reset to defaults</button>
+</div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+
+<div id="help" class="sheet" popover role="dialog" aria-labelledby="help-title">
+  <div class="sheet-head"><h2 id="help-title">Setup</h2><button class="btn icon ghost" popovertarget="help" popovertargetaction="hide" aria-label="Close help"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <ol class="steps">
+    <li><b>Install</b><span><a href="downloads/corydora-circuitpython.zip" download>Firmware bundle</a> → copy to CIRCUITPY, reconnect.</span></li>
+    <li><b>Apply</b><span>Connect, try changes live. Lasts until restart.</span></li>
+    <li><b>Save</b><span>Writes both files to CIRCUITPY. Persistent.</span></li>
+  </ol>
+  <p id="device-help" class="fine"></p>
+  <h3>Known limit</h3>
+  <p class="fine">GP29 reads high, so the bottom row is scanned on its own. Holding a bottom key can mask the key above it. <a href="guide.html#limitations">Details</a></p>
+  <p class="fine quiet">Drafts stay in this browser. Nothing is uploaded.</p>
+  <p class="links"><a href="guide.html">Full guide</a><a href="https://github.com/0xCardinal/CoryDora">GitHub</a></p>
+</div>
+
+<main class="studio">
+  <h1 class="sr-only">CoryDora configurator</h1>
+  <section class="stage" aria-label="Macropad preview">
+    <div class="pad">
+      <div class="pad-top">
+        <button id="oled-button" class="oled" aria-label="Edit screen" data-tip="Edit screen"><canvas id="oled-preview" width="128" height="32" aria-hidden="true"></canvas></button>
+        <button id="knob-preview" class="knob" aria-label="Next layer" data-tip="Next layer"><span></span></button>
+      </div>
+      <div id="key-grid" class="key-grid" role="group" aria-label="Keys"></div>
+      <div class="pad-mark" aria-hidden="true">CORYDORA</div>
+    </div>
+    <div class="layers" role="group" aria-label="Layers">
+      <div id="layer-tabs" class="layer-tabs"></div>
+      <button id="add-layer" class="layer-add" aria-label="Add layer" data-tip="Add layer"><svg aria-hidden="true"><use href="icons.svg#plus"/></svg></button>
+    </div>
+    <span id="preview-layer" class="sr-only" aria-live="polite"></span>
+  </section>
+
+  <section id="inspector" class="inspector" aria-label="Editor" tabindex="-1">
+    <div class="seg tabs" role="tablist" aria-label="Editor">
+      <button id="tab-keys" role="tab" aria-selected="true" aria-controls="panel-keys"><svg aria-hidden="true"><use href="icons.svg#keyboard"/></svg>Key</button>
+      <button id="tab-screen" role="tab" aria-selected="false" aria-controls="panel-screen" tabindex="-1"><svg aria-hidden="true"><use href="icons.svg#screen"/></svg>Screen</button>
+      <button id="tab-json" role="tab" aria-selected="false" aria-controls="panel-json" tabindex="-1"><svg aria-hidden="true"><use href="icons.svg#code"/></svg>JSON</button>
+    </div>
+
+    <div id="panel-keys" class="panel" role="tabpanel" aria-labelledby="tab-keys">
+      <label for="key-action" class="eyebrow" id="selected-title">Key 1</label>
+      <input id="key-action" class="big" list="key-options" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="key-error">
+      <datalist id="key-options"></datalist>
+      <p id="key-error" class="field-error" role="alert"></p>
+      <div class="chips" role="group" aria-label="Examples">
+        <button data-fill="a">a</button><button data-fill="enter">enter</button><button data-fill="cmd+c">cmd+c</button><button data-fill="shift+tab">shift+tab</button><button data-fill="none">none</button>
+      </div>
+      <details class="names"><summary>All key names</summary><p><code>a–z</code> <code>0–9</code> <code>f1–f12</code> <code>enter</code> <code>space</code> <code>tab</code> <code>escape</code> <code>backspace</code> <code>delete</code> <code>up</code> <code>down</code> <code>left</code> <code>right</code> <code>home</code> <code>end</code> <code>page_up</code> <code>page_down</code> <code>minus</code> <code>equal</code> <code>comma</code> <code>period</code> <code>slash</code></p><p>Join with <code>+</code> after <code>cmd</code> <code>ctrl</code> <code>alt</code> <code>shift</code>. Uppercase adds Shift. One chord per key; no text macros.</p></details>
+
+      <hr>
+      <label for="layer-name" class="eyebrow">Layer</label>
+      <div class="row">
+        <input id="layer-name" maxlength="80" autocomplete="off">
+        <button id="move-earlier" class="btn icon" aria-label="Move layer earlier" data-tip="Move earlier"><svg aria-hidden="true"><use href="icons.svg#left"/></svg></button>
+        <button id="move-later" class="btn icon" aria-label="Move layer later" data-tip="Move later"><svg aria-hidden="true"><use href="icons.svg#right"/></svg></button>
+        <button id="remove-layer" class="btn icon danger" aria-label="Remove layer" data-tip="Remove layer"><svg aria-hidden="true"><use href="icons.svg#trash"/></svg></button>
+      </div>
+      <p class="eyebrow" id="preset-label">Fill layer with</p>
+      <div class="chips" role="group" aria-labelledby="preset-label">
+        <button data-preset="numbers">Numbers</button><button data-preset="letters">Letters</button><button data-preset="shortcuts">Mac shortcuts</button><button data-preset="navigation">Navigation</button>
+      </div>
+    </div>
+
+    <div id="panel-screen" class="panel" role="tabpanel" aria-labelledby="tab-screen" hidden>
+      <label class="switch"><span>Display</span><input type="checkbox" id="screen-enabled" role="switch"></label>
+      <fieldset class="field"><legend class="eyebrow">Top line</legend>
+        <div class="seg"><label><input type="radio" name="screen-header" value="layer">Layer</label><label><input type="radio" name="screen-header" value="custom">Custom</label></div>
+      </fieldset>
+      <div id="custom-title-field" class="field"><label for="screen-title" class="eyebrow counted">Title <output id="title-count" class="count"></output></label><input id="screen-title" maxlength="21" autocomplete="off"></div>
+      <div class="field"><label for="screen-idle" class="eyebrow counted">Idle text <output id="idle-count" class="count"></output></label><input id="screen-idle" maxlength="21" autocomplete="off"></div>
+      <fieldset class="field"><legend class="eyebrow">Rotation</legend>
+        <div class="seg"><label><input type="radio" name="screen-rotation" value="180">180°</label><label><input type="radio" name="screen-rotation" value="0">0°</label></div>
+      </fieldset>
+      <div class="field"><label for="screen-contrast" class="eyebrow counted">Brightness <output id="contrast-value" class="count"></output></label><input type="range" id="screen-contrast" min="16" max="255" step="1"></div>
+      <div class="switches">
+        <label class="switch"><span>Eyes</span><input type="checkbox" id="screen-eyes" role="switch"></label>
+        <label class="switch"><span>Blink</span><input type="checkbox" id="screen-blink" role="switch"></label>
+        <label class="switch"><span>Show last key</span><input type="checkbox" id="screen-keypress" role="switch"></label>
+      </div>
+      <button id="preview-keypress" class="btn"><svg aria-hidden="true"><use href="icons.svg#play"/></svg>Preview keypress</button>
+    </div>
+
+    <div id="panel-json" class="panel" role="tabpanel" aria-labelledby="tab-json" hidden>
+      <fieldset class="field"><legend class="sr-only">File</legend>
+        <div class="seg mono"><label><input type="radio" name="json-kind" value="keymap" checked>keymap.json</label><label><input type="radio" name="json-kind" value="screen">screen.json</label></div>
+      </fieldset>
+      <label for="json-editor" class="sr-only">Editable JSON</label>
+      <textarea id="json-editor" spellcheck="false" rows="16" aria-describedby="json-error"></textarea>
+      <p id="json-error" class="field-error" role="alert"></p>
+      <button id="apply-json" class="btn">Validate &amp; apply</button>
+    </div>
+  </section>
 </main>
-<footer><p>Hardware by <a href="https://github.com/balub/CoryDora">Balu and the CoryDora contributors</a>. Configurator and firmware extensions by <a href="https://github.com/0xCardinal/CoryDora">0xCardinal's fork</a>.</p><p>No analytics, accounts, or network uploads. Drafts are saved locally when browser storage is available.</p></footer>
+
+<p id="status" class="toast" role="status" aria-live="polite"></p>
+
+<footer class="foot">Hardware by <a href="https://github.com/balub/CoryDora">Balu &amp; contributors</a> · firmware &amp; configurator by <a href="https://github.com/0xCardinal/CoryDora">0xCardinal</a></footer>
 <script type="module" src="app.mjs"></script>
 </body></html>
