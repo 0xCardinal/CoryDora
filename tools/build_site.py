@@ -74,7 +74,7 @@ def markdown(source):
 
 
 def page(title, content):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} · CoryDora</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="polish.css"></head><body><header class="site-header"><a class="brand" href="./">CoryDora <span>Configurator</span></a><nav aria-label="Main navigation"><a href="./">Configurator</a><a href="blog.html">Build story</a><a href="guide.html">Setup</a><a href="https://github.com/0xCardinal/CoryDora">GitHub</a></nav></header><main class="article">{content}</main><footer>Original hardware by Balu and the CoryDora contributors. Fork and application extensions by 0xCardinal.</footer></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} · CoryDora</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="polish.css"></head><body><header class="site-header"><a class="brand" href="./">CoryDora <span>Configurator</span></a><nav aria-label="Main navigation"><a href="./">Configurator</a><a href="guide.html">Setup</a><a href="https://github.com/0xCardinal/CoryDora">GitHub</a></nav></header><main class="article">{content}</main><footer>Original hardware by Balu and the CoryDora contributors. Fork and application extensions by 0xCardinal.</footer></body></html>'''
 
 
 def build():
@@ -92,16 +92,11 @@ def build():
     (downloads / 'SHA256SUMS.json').write_text(json.dumps(manifest, indent=2) + '\n')
     for name in ('keymap.json', 'screen.json'):
         (downloads / name).write_bytes((FW / name).read_bytes())
-    blog = markdown((ROOT / 'docs/blog.md').read_text())
-    blog += '<h2>Complete application sources</h2><p>The following files match the application bundle built with this page. The source repository also includes the tests and the third-party display drivers.</p>'
-    for path in files:
-        if path.suffix == '.py' and 'lib' not in path.parts:
-            blog += '<details><summary>' + html.escape(path.name) + '</summary><pre><code>' + html.escape(path.read_text()) + '</code></pre></details>'
-    (SITE / 'blog.html').write_text(page('Solder, Debug, Bodge, Repeat.', blog))
+    (SITE / "blog.html").unlink(missing_ok=True)
     guide = markdown((ROOT / 'docs/getting-started.md').read_text())
     (SITE / 'guide.html').write_text(page('Setup and customization', guide))
     (SITE / '.nojekyll').write_text('')
-    print('Built blog, setup guide, application ZIP, configuration downloads and SHA-256 manifest.')
+    print('Built setup guide, application ZIP, configuration downloads and SHA-256 manifest.')
 
 
 if __name__ == '__main__':

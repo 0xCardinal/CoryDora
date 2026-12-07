@@ -103,4 +103,3 @@ Fix malformed JSON on CIRCUITPY and reconnect. If a Python update crashes, resto
 
 The debugging session's pre-browser application already had working keys and an OLED, but no live protocol or screen.json. Its earliest original backup predates the scanner fix and restores the dead row if used unchanged.
 
-Read the [build story](https://0xcardinal.github.io/CoryDora/blog.html) for the experiments, evidence, and remaining questions.
