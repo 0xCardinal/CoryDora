@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Build a CoryDora keymap and OLED screen configuration in your browser. Preview, validate, and download files for the CircuitPython firmware.">
+  <title>CoryDora Configurator</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="polish.css">
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to editor</a>
+<header class="site-header"><a class="brand" href="./">CoryDora <span>Configurator</span></a><nav aria-label="Main navigation"><a href="blog.html">Build story</a><a href="guide.html">Setup & customization</a><a href="https://github.com/0xCardinal/CoryDora">GitHub</a></nav></header>
+<main id="workspace">
+  <div class="page-heading"><div><h1>Make every key yours.</h1><p>Nine switches, your shortcuts, and a little screen with personality.</p></div><button id="download-all" class="primary">Download configurations</button></div>
+  <section class="connection-bar" aria-label="Device connection"><div><strong id="device-state">Design first. Connect when you're ready.</strong><p id="device-help">Preview without a device, or connect for live changes.</p></div><div class="connection-actions"><button id="connect-device">Connect CoryDora</button><button id="apply-device" disabled>Apply live</button><button id="save-device">Save to CIRCUITPY</button></div></section>
+  <div class="toolbar"><div class="tabs" role="tablist" aria-label="Configuration editor"><button id="tab-keys" role="tab" aria-selected="true" aria-controls="panel-keys">Keys & layers</button><button id="tab-screen" role="tab" aria-selected="false" aria-controls="panel-screen" tabindex="-1">OLED screen</button><button id="tab-json" role="tab" aria-selected="false" aria-controls="panel-json" tabindex="-1">JSON</button></div><div class="tools"><button id="import-button">Import JSON</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="reset-button">Reset defaults</button></div></div>
+  <p id="status" class="status" role="status" aria-live="polite">Drafts stay in this browser. Nothing is uploaded.</p>
+  <div class="editor-shell">
+    <section class="device-section" aria-label="White CoryDora with vermilion keycaps and knob preview">
+      <div class="section-heading"><h2>Your macropad</h2><span id="preview-layer">Numbers</span></div>
+      <div class="device"><div class="device-top"><div class="oled-frame"><canvas id="oled-preview" width="128" height="32" aria-label="OLED screen preview"></canvas></div><button id="knob-preview" class="knob" aria-label="Preview next layer" title="Click to preview the next layer"></button></div><div id="key-grid" class="key-grid" aria-label="Nine key assignments"></div><div class="device-label">CORYDORA</div></div>
+      <p class="preview-help">Select a key to edit it. Click the knob to preview another layer.</p>
+      <div class="hardware-note"><strong>A note on this firmware</strong><p>All nine keys work individually. The GP29 workaround can mask certain simultaneous presses. A shortcut on one key still works.</p><a href="guide.html#limitations">Read the hardware notes</a></div>
+    </section>
+    <section class="controls-section">
+      <div id="panel-keys" role="tabpanel" aria-labelledby="tab-keys">
+        <div class="section-heading"><h2>Keys & layers</h2><button id="add-layer">Add layer</button></div>
+        <div id="layer-tabs" class="layer-tabs" aria-label="Select layer"></div>
+        <label for="layer-name">Layer name</label><input id="layer-name" maxlength="80" autocomplete="off">
+        <div class="row-actions"><button id="move-earlier">Move earlier</button><button id="move-later">Move later</button><button id="remove-layer" class="danger">Remove layer</button></div>
+        <div class="assignment"><h3 id="selected-title">Key 1</h3><label for="key-action">Key or shortcut</label><input id="key-action" list="key-options" spellcheck="false" autocomplete="off"><datalist id="key-options"></datalist><p id="key-error" class="field-error" role="alert"></p><p class="hint">Examples: <code>a</code>, <code>enter</code>, <code>cmd+c</code>, <code>shift+tab</code>. Use <code>none</code> to disable a key.</p></div>
+        <label for="preset">Replace this layer with a preset</label><div class="inline-control"><select id="preset"><option value="numbers">Numbers</option><option value="letters">Letters</option><option value="shortcuts">Mac shortcuts</option><option value="navigation">Navigation</option></select><button id="apply-preset">Apply preset</button></div>
+        <details><summary>Supported key names</summary><p>Letters a to z, digits 0 to 9, f1 to f12, enter, space, tab, escape, backspace, delete, arrows, home, end, page_up and page_down. Combine with cmd, ctrl, alt, or shift using +.</p><p>Uppercase letters add Shift. Punctuation uses names such as minus, equal, comma, period, and slash. Shortcuts are simultaneous key combinations, not text macros.</p></details>
+      </div>
+      <div id="panel-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
+        <div class="section-heading"><h2>OLED screen</h2><span>128 × 32 pixels</span></div>
+        <label class="toggle"><input type="checkbox" id="screen-enabled">Enable display</label>
+        <label for="screen-header">First line</label><select id="screen-header"><option value="layer">Active layer number and name</option><option value="custom">Custom title</option></select>
+        <div id="custom-title-field"><label for="screen-title">Custom title</label><input id="screen-title" maxlength="21" autocomplete="off"></div>
+        <label for="screen-idle">Idle message</label><input id="screen-idle" maxlength="21" autocomplete="off">
+        <label for="screen-rotation">Orientation</label><select id="screen-rotation"><option value="180">180° (current pad)</option><option value="0">0°</option></select>
+        <label for="screen-contrast">Brightness <output id="contrast-value"></output></label><input type="range" id="screen-contrast" min="16" max="255" step="1">
+        <label class="toggle"><input type="checkbox" id="screen-eyes">Show animated eyes</label><label class="toggle"><input type="checkbox" id="screen-blink">Blink at idle</label><label class="toggle"><input type="checkbox" id="screen-keypress">Show the last pressed key</label>
+        <p class="hint">With eyes: 15 characters per line. Without eyes: 21. Longer text is clipped on the device. Use printable English letters, numbers, and punctuation.</p>
+        <button id="preview-keypress">Preview a keypress</button><p class="hint">Preview approximates the device font and brightness. Orientation is relative to your pad's current 180° mounting.</p>
+      </div>
+      <div id="panel-json" role="tabpanel" aria-labelledby="tab-json" hidden>
+        <div class="section-heading"><h2>Configuration files</h2><button id="apply-json">Validate & apply JSON</button></div>
+        <label for="json-kind">File</label><select id="json-kind"><option value="keymap">keymap.json</option><option value="screen">screen.json</option></select>
+        <label for="json-editor">Editable JSON</label><textarea id="json-editor" spellcheck="false" rows="20"></textarea><p id="json-error" class="field-error" role="alert"></p><p class="hint">Apply raw JSON edits before exporting. Invalid edits do not replace your working draft.</p>
+      </div>
+      <div class="export-row"><button id="download-keymap">Download keymap.json</button><button id="download-screen">Download screen.json</button></div>
+    </section>
+  </div>
+  <section class="install-section" id="install"><h2>From preview to your pad</h2><ol><li><strong>Install the matching firmware once.</strong> <a href="downloads/corydora-circuitpython.zip" download>Download the CircuitPython application bundle</a>, copy its contents to CIRCUITPY, and reconnect. See the <a href="guide.html">setup guide</a>.</li><li><strong>Try your changes live.</strong> In a supporting desktop browser, connect to the pad's data port and choose Apply live. This updates the running pad without saving files.</li><li><strong>Keep your changes.</strong> Choose Save to CIRCUITPY and select the drive. Or download the two JSON files and copy them manually. Reconnect to verify the saved configuration.</li></ol><p>This editor works with this fork's CircuitPython application. It is not a VIA editor and does not flash your device. Live changes last until restart; saving the JSON files makes them persistent.</p></section>
+</main>
+<footer><p>Hardware by <a href="https://github.com/balub/CoryDora">Balu and the CoryDora contributors</a>. Configurator and firmware extensions by <a href="https://github.com/0xCardinal/CoryDora">0xCardinal's fork</a>.</p><p>No analytics, accounts, or network uploads. Drafts are saved locally when browser storage is available.</p></footer>
+<script type="module" src="app.mjs"></script>
+</body></html>

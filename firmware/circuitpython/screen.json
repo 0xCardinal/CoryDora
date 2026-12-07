@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "rotation": 180,
+  "contrast": 160,
+  "show_eyes": true,
+  "blink": true,
+  "header": "layer",
+  "custom_title": "CoryDora",
+  "idle_text": "ready",
+  "show_keypress": true
+}

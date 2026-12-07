@@ -3,3 +3,10 @@
 ~CoryDora.kicad_sch.lck
 fp-info-cache
 fp-lin-table
+__pycache__/
+*.pyc
+.DS_Store
+site/blog.html
+site/guide.html
+site/downloads/*.zip
+site/downloads/*.json

@@ -1,57 +1,56 @@
-# CoryDora
+# CoryDora firmware and configurator
 
-A simple open-source, RP2040-based, QMK-compatible 3x3 mechanical macropad.
+A fork of [Balu's CoryDora](https://github.com/balub/CoryDora), preserving the original open hardware and adding a CircuitPython application, visual configurator, and full build and debugging story.
 
-## Rationale
+**[Open the configurator](https://0xcardinal.github.io/CoryDora/)** · **[Setup and customization](docs/getting-started.md)** · **[Read the story](docs/blog.md)**
 
-The main goal of this project is to have a cheap, easy-to-build, feature-rich numpad which is completely open source.
+## What works
 
-You can now buy the CoryDora yourself at the [Absurd Store](https://shop.absurd.industries/products/cory-dora).
-Onboarding instructions are available [here](https://rowan-ninja-baa.notion.site/CoryDora-Onboarding-12d9d3177a9b8016bcddd6904b028f71).
-Full build guide is available [here](https://rowan-ninja-baa.notion.site/CoryDora-v1-1-Build-Guide-cc727f8be312492a9d3bb8e5530b1656).
+- Nine individually tested keys, editable through keymap.json; 1 to 16 layers with names, shortcuts, modifiers, and disabled positions.
+- Rotary volume control and a push-button that cycles layers.
+- SSD1306 OLED text and animated eyes; preferences in screen.json.
+- A browser editor with validation, live preview, imports, presets, and configuration downloads.
+- Live configuration through a separate USB data port using Web Serial. Browser directory access saves the JSON files to CIRCUITPY for persistence.
 
-<p align="center">
-<img src="img/cory-dora-deku-shopabsurdindustries-534888.webp" alt="CoryDora v1" width="600"/>
-<img src="img/cory-dora-deku-shopabsurdindustries-519762.webp" alt="CoryDora v1" width="600"/>
-</p>
+## Hardware finding
 
-## Features:
+The firmware includes a **workaround for GP29 behavior observed on one workshop-built pad**. It restored every key individually, but some simultaneous combinations on a shared sensing line remain ambiguous. This is not a confirmed electrical repair or a universal replacement for upstream QMK. Read [the limitations](docs/getting-started.md#limitations).
 
-- Easy to source and build components.
-- Hot swappable keys.
-- QMK compatible.
-- OLED 0.91" screen.
-- At least 1 rotary encoder
-- Completely open-source.
+## Start here
 
-## Parts list
-**Part**|**Quantity**|**Link to buy online**
-:-----:|:-----:|:-----:
- Hotswap Sockets|9|https://stackskb.com/store/ttc-pokayoke-hotswap-sockets-v2-10000-cycles
- Through hole 1N4148 Diode|9|https://stackskb.com/store/1n4148-through-hole-diode
- RP2040 zero|1|https://robu.in/product/waveshare-rp2040-zero-without-header
- Rotary Encoders|1|https://robu.in/product/m274-360-degree-rotary-encoder-module-brick-sensor/
- 0.91 inch I2C OLED display|1|https://robu.in/product/0-91-inch-128x32-i2c-iic-serial-oled-lcd-display-modulewith-gn
- Mx compatible mechanical switches|9|https://stackskb.com/product-category/switches/linear/
+1. Confirm your controller, CircuitPython build, and wiring match the [setup guide](docs/getting-started.md).
+2. Back up your current drive, then copy the contents of firmware/circuitpython/ to CIRCUITPY, including lib/. Or use the application ZIP on the configurator.
+3. Power-cycle once so boot.py enables the configuration data port.
+4. Connect from a supporting desktop browser. Apply live to test changes in RAM; Save to CIRCUITPY to keep them after restart.
 
-## Firmware
+Downloads and manual file copying remain available when direct browser APIs are unsupported. The website does not upload mappings, execute REPL commands, or flash firmware images.
 
-Clone [forked QMK](https://github.com/balub/qmk_firmware) repositories and set up the build environment. See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
+## Repository layout
 
-<img src="img/qmk-badge-dark.png" alt="QMK" width="145"/>
+| Location | Contents |
+|---|---|
+| firmware/circuitpython/ | Complete application, USB protocol, JSON defaults, OLED code and working display-library snapshot |
+| site/ | Static browser configurator and generated guide/story pages |
+| docs/ | Setup, customization, diagnosis, architecture, story and upstream documentation |
+| tests/ | Python and Node tests |
+| tools/ | Static-site packaging and optional device verification |
+| Root KiCad files, BOM/, Case/, Fab/, img/, resources/ | Original hardware sources and assets, retained in place |
 
-## License
+The KiCad files stay at the root to preserve project-relative paths. Application organization does not alter the circuit or fabrication outputs. The [original README](docs/upstream/README.md) is preserved.
 
-Original CoryDora hardware designs and accompanying documentation are licensed
-under **CERN-OHL-S-2.0**. You may use, modify, manufacture, and sell the hardware
-under its terms. Retain the project attribution and other applicable notices;
-provide the complete editable sources under the same licence when required
-for distributed derivatives.
+## Development
 
-See [licensing scope and third-party exclusions](LICENSE) and the
-[complete licence text](LICENSES/CERN-OHL-S-2.0.txt). Third-party material retains
-its existing licences. The [separate QMK firmware fork](https://github.com/balub/qmk_firmware)
-retains its applicable upstream and file-specific licences.
+```sh
+python3 -m unittest discover -s tests -v
+node --test tests/configurator.test.mjs
+python3 tools/build_site.py
+python3 -m http.server 8765 --directory site
+```
 
-Attribution: **CoryDora project and its contributors**.
-Source location: <https://github.com/balub/CoryDora>.
+Open http://localhost:8765. GitHub Actions checks the code, builds pages and the application ZIP, and deploys site/ to GitHub Pages. No package installation or server backend is needed. The optional python3 tools/verify_device.py uses a connected pad to check the protocol; it is not a physical key/chord test.
+
+## Customization and attribution
+
+The [capability guide](docs/customization.md) separates implemented options from future MIDI, macros, host automations, and knob extensions.
+
+Original hardware and upstream documentation remain under **CERN-OHL-S-2.0**. Attribution: **CoryDora project and its contributors**, source [balub/CoryDora](https://github.com/balub/CoryDora). The [original license scope](LICENSE) and [full license](LICENSES/CERN-OHL-S-2.0.txt) remain intact. New application/site code is under [LICENSE-SOFTWARE](LICENSE-SOFTWARE). Adafruit display code retains its MIT notices; see [third-party notices](firmware/circuitpython/THIRD_PARTY.md). [Upstream QMK](https://github.com/balub/qmk_firmware) retains its separate licenses.
